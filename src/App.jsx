@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react'
 import { supabase } from './lib/supabase'
 import LandingPage from './pages/LandingPage'
@@ -16,22 +17,60 @@ export default function App() {
   }, [dark])
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null)
-      setLoading(false)
-    })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-    })
-    return () => subscription.unsubscribe()
+    let mounted = true
+
+    const initializeAuth = async () => {
+      const { data, error } = await supabase.auth.getSession()
+
+      if (error) {
+        console.error('Session error:', error)
+      }
+
+      if (mounted) {
+        setUser(data?.session?.user ?? null)
+        setLoading(false)
+      }
+    }
+
+    initializeAuth()
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setUser(session?.user ?? null)
+
+        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+          setShowAuth(null)
+        }
+      }
+    )
+
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
   }, [])
 
   if (loading) {
     return (
-      <div style={{ backgroundColor: 'var(--bg)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{
+        backgroundColor: 'var(--bg)',
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ width: 32, height: 32, backgroundColor: 'var(--text)', borderRadius: 12, margin: '0 auto 12px', opacity: 0.8 }} />
-          <p style={{ fontSize: 12, color: 'var(--text-subtle)' }}>Loading Rowlr...</p>
+          <div style={{
+            width: 32,
+            height: 32,
+            backgroundColor: 'var(--text)',
+            borderRadius: 12,
+            margin: '0 auto 12px',
+            opacity: 0.8
+          }} />
+          <p style={{ fontSize: 12, color: 'var(--text-subtle)' }}>
+            Loading Rowlr...
+          </p>
         </div>
       </div>
     )

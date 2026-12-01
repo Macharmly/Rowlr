@@ -285,6 +285,20 @@ export default function Dashboard({user,dark,setDark}){
     setLoading(false)
   }
 
+  async function handleSignOut(){
+    try{
+      const {error}=await supabase.auth.signOut()
+
+      if(error){
+        console.error('Sign out error:',error)
+        return
+      }
+
+    }catch(error){
+      console.error('Unexpected sign out error:',error)
+    }
+  }
+
   const handleDelete=id=>
     setExpenses(p=>p.filter(e=>e.id!==id))
 
@@ -553,7 +567,18 @@ export default function Dashboard({user,dark,setDark}){
             <IconButton
               label="Sign out"
               danger
-              onClick={()=>supabase.auth.signOut()}
+              onClick={async () => {
+                const confirmed = window.confirm('Are you sure you want to sign out?')
+
+                if (!confirmed) return
+
+                const { error } = await supabase.auth.signOut()
+
+                if (error) {
+                  console.error('Sign out failed:', error)
+                  alert('Unable to sign out. Please try again.')
+                }
+              }}
             >
               <LogOut size={14}/>
             </IconButton>
