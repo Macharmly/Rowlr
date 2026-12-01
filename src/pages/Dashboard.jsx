@@ -208,7 +208,9 @@ export default function Dashboard({user,dark,setDark}){
   const isMobile=windowWidth<640
   const isCompact=windowWidth<900
 
-  useEffect(()=>fetchExpenses(),[user.id])
+  useEffect(()=>{
+    fetchExpenses()
+  },[user.id])
   useEffect(()=>{
     fetchProfile()
     fetchBudgets()
